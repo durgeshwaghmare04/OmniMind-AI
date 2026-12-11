@@ -123,7 +123,7 @@ const getOPENROUTERAPIResponse = async (message) => {
         console.log("\n========================================");
         console.log("       OMNIMIND AI STARTED");
         console.log("========================================");
-        console.log("User Query:", message);
+        console.log("New user query received.");
         console.log(`Calling ${MODEL_LIST.length} AI models concurrently...\n`);
 
         const modelResults = await Promise.all(
@@ -131,6 +131,14 @@ const getOPENROUTERAPIResponse = async (message) => {
         );
 
         analysis.models = modelResults;
+        for (const result of modelResults) {
+    console.log(JSON.stringify({
+        model: result.model,
+        status: result.status,
+        errorCode: result.errorCode,
+        latencyMs: result.latencyMs
+    }));
+}
 
         const successfulResults = modelResults.filter(
             item => item.status === "success"
@@ -241,7 +249,7 @@ Additional instructions:
                     `HTTP ${synthesisResponse.status}`;
                 analysis.synthesis.fallbackUsed = true;
 
-                console.log("Synthesis failed:", analysis.synthesis.error);
+                console.log("Synthesis failed:", synthesisResponse.status);
                 console.log("Returning first successful candidate as fallback.");
 
                 analysis.totalLatencyMs = Date.now() - startedAt;
