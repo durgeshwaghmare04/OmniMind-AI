@@ -1,0 +1,162 @@
+.chatWindow {
+    background-color: #111827;
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+
+/* navbar */
+
+.navbar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+}
+
+.navbar span {
+    margin: 1rem 2rem;
+}
+
+.userIconDiv {
+    margin: 1rem 2rem;
+}
+
+.userIcon {
+    background-color: #339cff;
+    height: 25px;
+    width: 25px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* Chat Input */
+
+.chatInput {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.inputBox {
+    width: 100%;
+    max-width: 700px;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+input {
+    width: 100%;
+    height: 56px;
+    box-sizing: border-box;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: #1b2435;
+
+    padding: 0 55px 0 20px;
+    font-size: 0.95rem;
+    color: #E6F1FF;
+
+    border-radius: 14px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+input::placeholder {
+    color: #8b96a8;
+}
+
+input:focus {
+    outline: none;
+    border-color: rgba(120, 170, 255, 0.4);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+#submit {
+    cursor: pointer;
+    height: 36px;
+    width: 36px;
+
+    font-size: 19px;
+
+    position: absolute;
+    right: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #E6F1FF;
+
+    border-radius: 50%;
+    transition: background-color 0.2s ease,
+                color 0.2s ease;
+}
+
+#submit:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+#submit i:hover {
+    color: #ffffff;
+}
+
+.info {
+    font-size: 0.85rem;
+    padding: 0.6rem;
+    color: #8b96a8;
+    text-align: center;
+}
+
+/*Drop Down CSS*/
+.dropDown {
+    position: absolute;
+    top: 70px;
+    right: 25px;
+    width: 140px;
+
+    background-color: #323232;
+    padding: 0.3rem 0.5rem;
+    border-radius: 6px;
+    text-align: left;
+    z-index: 100;
+    box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.dropDownItem {
+    font-size: 0.9rem;
+    margin: 0.3rem 0rem;
+    padding: 0.5rem 2rem;
+    cursor: pointer;
+}
+
+.dropDownItem i {
+    font-size: 0.9rem;
+}
+
+.dropDownItem:hover {
+    background-color: rgba(180, 180, 180, 0.1);
+    border-radius: 6px;
+}

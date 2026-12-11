@@ -1,0 +1,170 @@
+.chats {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    padding: 2rem 0 8rem;
+
+}
+
+/* .chats::-webkit-scrollbar {
+    width: 8px;
+}
+
+.chats::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chats::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 10px;
+}
+
+.chats::-webkit-scrollbar-thumb:hover {
+    background: #777;
+} */
+
+/* Keep all chat content centered */
+.chats > * {
+    width: calc(100% - 40px);
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+    margin: 0 auto;
+}
+
+.userDiv {
+    display: flex;
+    justify-content: flex-end;
+    font-size: 0.9rem;
+    width: 850px;
+    box-sizing: border-box;
+    max-width: calc(100% - 40px);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+.omnimindDiv {
+    text-align: left;
+    font-size: 0.9rem;
+    width: 850px;
+    max-width: calc(100% - 40px);
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+    display: block;
+}
+
+.userMessage {
+    background-color: #323232;
+    padding: 10px 20px;
+    border-radius: 14px;
+    margin-left: 15rem;
+    max-width: 500px;
+    width: fit-content;
+    
+}
+
+.hljs {
+    border-radius: 14px !important;
+}
+
+pre {
+    white-space: pre-wrap;
+}
+
+.analysisContainer {
+    margin-top: 18px;
+    width: 100%;
+    font-size: 14px;
+}
+
+.analysisToggle {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #454545;
+    border-radius: 10px;
+    background: #242424;
+    color: #eeeeee;
+    cursor: pointer;
+    text-align: left;
+}
+
+.analysisToggle:hover {
+    background: #303030;
+}
+
+.analysisPanel {
+    margin-top: 10px;
+    padding: 16px;
+    border: 1px solid #454545;
+    border-radius: 10px;
+    background: #191919;
+    color: #dddddd;
+    overflow-wrap: anywhere;
+}
+
+.analysisPanel h3 {
+    margin: 16px 0 10px;
+    font-size: 15px;
+    color: #ffffff;
+}
+
+.analysisPanel h3:first-child {
+    margin-top: 0;
+}
+
+.analysisPanel p {
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+.modelAnalysisItem {
+    margin: 10px 0;
+    padding: 10px;
+    border: 1px solid #3d3d3d;
+    border-radius: 8px;
+    background: #222222;
+}
+
+.modelAnalysisItem summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    line-height: 1.5;
+}
+
+.modelAnalysisItem summary span:first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.modelResponse {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #414141;
+    line-height: 1.6;
+}
+
+.modelError {
+    color: #ff9b91;
+    overflow-wrap: anywhere;
+}
+
+.analysisDisclaimer {
+    margin-top: 16px !important;
+    padding-top: 10px;
+    border-top: 1px solid #414141;
+    color: #aaaaaa;
+    font-size: 12px;
+}
