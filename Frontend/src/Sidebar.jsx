@@ -2,13 +2,14 @@ import "./Sidebar.css";
 import { useContext, useEffect } from "react";
 import { MyContext } from "./MyContext.jsx";
 import {v1 as uuidv1} from "uuid";
+import { apiFetch } from "./api.js";
 
 function Sidebar() {
     const {allThreads, setAllThreads, currThreadId, setNewChat, setPrompt, setReply, setCurrThreadId, setPrevChats} = useContext(MyContext);
 
     const getAllThreads = async () => {
         try {
-            const response = await fetch("http://localhost:8080/api/thread");  
+            const response = await apiFetch("/api/thread")  
             const res = await response.json();
             const filteredData = res.map(thread => ({threadId: thread.threadId, title: thread.title}));
             //console.log(filteredData);
@@ -35,7 +36,7 @@ function Sidebar() {
         setCurrThreadId(newthreadId);
 
         try {
-            const response = await fetch(`http://localhost:8080/api/thread/${newthreadId}`);
+            const response = await apiFetch(`/api/thread/${newthreadId}`)
             const res = await response.json();
             console.log(res);
             setPrevChats(res);
@@ -48,7 +49,7 @@ function Sidebar() {
 
     const deleteThread = async (threadId) => {
         try {
-            const response = await fetch(`http://localhost:8080/api/thread/${threadId}`, {method: "DELETE"});
+            const response = await apiFetch(`/api/thread/${threadId}`, {method: "DELETE"})
             const res = await response.json();
             console.log(res);
 

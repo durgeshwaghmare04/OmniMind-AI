@@ -1,47 +1,70 @@
+
 import express from "express";
+import { createHash } from "node:crypto";
 import Thread from "../models/Thread.js";
 import getOPENROUTERAPIResponse from "../utils/openrouterai.js";
 
 const router = express.Router();
 
-// Send a message and receive OmniMind's answer plus analysis.
+// Validate anonymous session token.
+router.use((req, res, next) => {
+    const token = req.get("X-Session-Token");
+
+    if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+        return res.status(401).json({
+            error: "Invalid session"
+        });
+    }
+
+    req.ownerId = createHash("sha256")
+        .update(token)
+        .digest("hex");
+
+    next();
+});
+
+// Send message
 router.post("/chat", async (req, res) => {
     const { threadId, message } = req.body;
+    const ownerId = req.ownerId;
 
     if (
+        typeof threadId !== "string" ||
         !threadId ||
+        threadId.length > 100 ||
         typeof message !== "string" ||
-        !message.trim()
+        !message.trim() ||
+        message.length > 4000
     ) {
         return res.status(400).json({
-            error: "threadId and message are required"
+            error: "Invalid thread ID or message"
         });
     }
 
     try {
-        let thread = await Thread.findOne({ threadId });
+        let thread = await Thread.findOne({
+            threadId,
+            ownerId
+        });
 
         if (!thread) {
             thread = new Thread({
+                ownerId,
                 threadId,
-                title: message.trim(),
-                messages: [
-                    {
-                        role: "user",
-                        content: message.trim()
-                    }
-                ]
-            });
-        } else {
-            thread.messages.push({
-                role: "user",
-                content: message.trim()
+                title: message.trim().slice(0, 100),
+                messages: []
             });
         }
 
-        const result = await getOPENROUTERAPIResponse(message.trim());
+        const result = await getOPENROUTERAPIResponse(
+            message.trim()
+        );
 
-        // Save only the assistant's text reply in the conversation.
+        thread.messages.push({
+            role: "user",
+            content: message.trim()
+        });
+
         thread.messages.push({
             role: "assistant",
             content: result.reply
@@ -51,40 +74,45 @@ router.post("/chat", async (req, res) => {
 
         await thread.save();
 
-        // Send reply and analysis separately to the frontend.
         return res.json({
             reply: result.reply,
             analysis: result.analysis
         });
+
     } catch (err) {
-        console.log(err);
+        console.error(err.message);
 
         return res.status(500).json({
-            error: "Something went wrong while processing the chat."
+            error: "Unable to process chat"
         });
     }
 });
 
-// Get all threads, newest first.
+// Get only current user's threads
 router.get("/thread", async (req, res) => {
     try {
-        const threads = await Thread.find({}).sort({ updatedAt: -1 });
-        return res.json(threads);
-    } catch (err) {
-        console.log(err);
+        const threads = await Thread.find({
+            ownerId: req.ownerId
+        })
+        .select("threadId title updatedAt")
+        .sort({ updatedAt: -1 });
 
+        return res.json(threads);
+
+    } catch (err) {
         return res.status(500).json({
             error: "Failed to fetch threads"
         });
     }
 });
 
-// Get messages from one thread.
+// Get current user's conversation
 router.get("/thread/:threadId", async (req, res) => {
-    const { threadId } = req.params;
-
     try {
-        const thread = await Thread.findOne({ threadId });
+        const thread = await Thread.findOne({
+            threadId: req.params.threadId,
+            ownerId: req.ownerId
+        });
 
         if (!thread) {
             return res.status(404).json({
@@ -93,21 +121,21 @@ router.get("/thread/:threadId", async (req, res) => {
         }
 
         return res.json(thread.messages);
-    } catch (err) {
-        console.log(err);
 
+    } catch (err) {
         return res.status(500).json({
             error: "Failed to fetch chat"
         });
     }
 });
 
-// Delete a thread.
+// Delete only current user's conversation
 router.delete("/thread/:threadId", async (req, res) => {
-    const { threadId } = req.params;
-
     try {
-        const deletedThread = await Thread.findOneAndDelete({ threadId });
+        const deletedThread = await Thread.findOneAndDelete({
+            threadId: req.params.threadId,
+            ownerId: req.ownerId
+        });
 
         if (!deletedThread) {
             return res.status(404).json({
@@ -115,12 +143,11 @@ router.delete("/thread/:threadId", async (req, res) => {
             });
         }
 
-        return res.status(200).json({
+        return res.json({
             success: "Thread deleted successfully"
         });
-    } catch (err) {
-        console.log(err);
 
+    } catch (err) {
         return res.status(500).json({
             error: "Failed to delete thread"
         });

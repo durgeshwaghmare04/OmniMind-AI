@@ -1,100 +1,79 @@
+
 import express from "express";
 import "dotenv/config";
 import cors from "cors";
-import { Messages } from "openai/resources/chat/completions.js";
 import mongoose from "mongoose";
+import helmet from "helmet";
+import { rateLimit } from "express-rate-limit";
 import chatRoutes from "./routes/chat.js";
 
 const app = express();
-const PORT = 8080;
+const PORT = process.env.PORT || 8080;
 
-app.use(express.json());
-app.use(cors());
-
-app.use("/api", chatRoutes);
-
-app.listen(PORT, () => {
-    console.log(`server running on ${PORT}`);
-    connectDB();
-});
-
-const connectDB = async() => {
-    try{
-        await mongoose.connect(process.env.MONGODB_URI);
-        console.log("Connected with Database!")
-    } catch(err) {
-        console.log("Failed to connect with DbB",err);
-    }
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
 }
 
+app.use(helmet());
 
-// app.post("/test" , async (req, res) => {
-// const options = {
-//     method: "POST",
-//     headers: {
-//         "Content-Type": "application/json",
-//         "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`
-//     },
-//     body: JSON.stringify({
-//         model: "poolside/laguna-xs-2.1:free", 
-//         messages: [{
-//             role: "user",
-//             content: req.body.message
-//         }]
-//     })
-// };
+const allowedOrigins = [
+    "http://localhost:5173",
+    process.env.FRONTEND_URL
+].filter(Boolean);
 
-//   try {
-//       const response = await fetch("https://openrouter.ai/api/v1/chat/completions", options);
-//       const data = await response.json();
-//       // console.log(data.choices[0].message.content);
-//       res.send(data.choices[0].message.content);
-//   } catch(err){
-//       console.log(err);
-//   }
-// });
+app.use(cors({
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error("Origin not allowed"));
+        }
+    }
+}));
 
+app.use(express.json({ limit: "32kb" }));
 
+const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    message: {
+        error: "Too many requests. Please try again later."
+    }
+});
 
+const chatLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    message: {
+        error: "Chat limit reached. Please try again later."
+    }
+});
 
+app.get("/", (req, res) => {
+    res.json({
+        status: "success",
+        message: "OmniMind AI Backend is running"
+    });
+});
 
+app.use("/api", apiLimiter);
+app.post("/api/chat", chatLimiter);
+app.use("/api", chatRoutes);
 
+const startServer = async () => {
+    try {
+        await mongoose.connect(process.env.MONGODB_URI);
 
+        console.log("Connected with Database!");
 
+        app.listen(PORT, "0.0.0.0", () => {
+            console.log(`Server running on ${PORT}`);
+        });
 
+    } catch (err) {
+        console.error("Database connection failed:", err.message);
+        process.exit(1);
+    }
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import OpenAI from "openai";
-// import 'dotenv/config'; 
-
-// const client = new OpenAI({
-//   baseURL: "https://openrouter.ai/api/v1",
-//   apiKey: process.env.OPENROUTER_API_KEY,
-// });
-
-// const response = await client.responses.create({
-//   model: "poolside/laguna-xs-2.1:free",
-//   input: 'Hey! Tell me differneces between SQl and mongodb?',
-// });
-
-// console.log(response.output_text);
+startServer();

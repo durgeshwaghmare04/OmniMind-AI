@@ -3,6 +3,7 @@ import Chat from "./Chat.jsx";
 import { MyContext } from "./MyContext.jsx";
 import { useContext, useState, useEffect } from "react";
 import { ScaleLoader } from "react-spinners";
+import { apiFetch } from "./api.js";
 
 function ChatWindow() {
     const {
@@ -30,8 +31,8 @@ function ChatWindow() {
         setAnalysis(null);
 
         try {
-            const response = await fetch(
-                "http://localhost:8080/api/chat",
+         const response = await apiFetch(
+                    "/api/chat",
                 {
                     method: "POST",
                     headers: {
