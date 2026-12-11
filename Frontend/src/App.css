@@ -1,14 +1,62 @@
+
 * {
-        color: #E6F1FF;
-        font-family: Roboto, 'Open Sans', 'Helvetica Neue', sans-serif;
+    box-sizing: border-box;
+    font-family: Roboto, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+html,
+body,
+#root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
 }
 
 body {
-    margin: 0;
-    padding: 0;
+    background-color: #0f172a;
+    color: #e6f1ff;
 }
 
 .app {
-    background-color: #0F172A;
+    background-color: #0f172a;
     display: flex;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.app > .chatWindow {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+button,
+input,
+textarea {
+    font-family: inherit;
+    color: inherit;
+}
+
+/* Mobile responsive layout */
+
+@media (max-width: 768px) {
+    .app {
+        flex-direction: column;
+    }
+
+    .app > .sidebar {
+        width: 100%;
+        flex-shrink: 0;
+    }
+
+    .app > .chatWindow {
+        width: 100%;
+        height: auto;
+        flex: 1;
+        min-height: 0;
+    }
 }

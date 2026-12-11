@@ -1,3 +1,4 @@
+
 .chats {
     flex: 1;
     min-height: 0;
@@ -5,77 +6,136 @@
     overflow-y: auto;
     overflow-x: hidden;
     box-sizing: border-box;
-    padding: 2rem 0 8rem;
-
+    padding: 2rem 0;
+    scroll-behavior: smooth;
 }
 
-/* .chats::-webkit-scrollbar {
-    width: 8px;
-}
+/* Chat content */
 
-.chats::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.chats::-webkit-scrollbar-thumb {
-    background: #555;
-    border-radius: 10px;
-}
-
-.chats::-webkit-scrollbar-thumb:hover {
-    background: #777;
-} */
-
-/* Keep all chat content centered */
 .chats > * {
     width: calc(100% - 40px);
     max-width: 900px;
-    margin-left: auto;
-    margin-right: auto;
-    box-sizing: border-box;
     margin: 0 auto;
+    box-sizing: border-box;
 }
+
+/* User messages */
 
 .userDiv {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: flex-end;
     font-size: 0.9rem;
     width: 850px;
-    box-sizing: border-box;
     max-width: calc(100% - 40px);
-    margin-left: auto;
-    margin-right: auto;
+    box-sizing: border-box;
+    margin: 16px auto;
 }
 
+.userMessage {
+    background-color: #323232;
+    color: #e6f1ff;
+    padding: 10px 20px;
+    border-radius: 14px;
+    max-width: min(500px, 85%);
+    width: fit-content;
+    margin: 0;
+    box-sizing: border-box;
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.userMessage:empty {
+    display: none;
+}
+
+/* AI messages */
 
 .omnimindDiv {
     text-align: left;
     font-size: 0.9rem;
     width: 850px;
     max-width: calc(100% - 40px);
-    margin-left: auto;
-    margin-right: auto;
+    margin: 16px auto;
     box-sizing: border-box;
     display: block;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
 }
 
-.userMessage {
-    background-color: #323232;
-    padding: 10px 20px;
-    border-radius: 14px;
-    margin-left: 15rem;
-    max-width: 500px;
-    width: fit-content;
-    
+.omnimindDiv img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
 }
 
 .hljs {
     border-radius: 14px !important;
 }
 
-pre {
+.chats pre {
     white-space: pre-wrap;
+    overflow-x: auto;
+    overflow-wrap: anywhere;
 }
+
+/* Attachment history */
+
+.messageAttachments {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 10px;
+    max-width: 100%;
+}
+
+.messageAttachment {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #1b2435;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.messageAttachment > i {
+    font-size: 22px;
+    color: #60a5fa;
+}
+
+.messageAttachmentInfo {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    gap: 4px;
+    min-width: 0;
+    max-width: 180px;
+}
+
+.messageAttachmentInfo span {
+    font-size: 12px;
+    color: #e6f1ff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.messageAttachmentInfo small {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.messageAttachmentInfo .attachmentWarning {
+    color: #fbbf24;
+}
+
+/* AI model analysis */
 
 .analysisContainer {
     margin-top: 18px;
@@ -96,6 +156,7 @@ pre {
     color: #eeeeee;
     cursor: pointer;
     text-align: left;
+    box-sizing: border-box;
 }
 
 .analysisToggle:hover {
@@ -110,6 +171,7 @@ pre {
     background: #191919;
     color: #dddddd;
     overflow-wrap: anywhere;
+    box-sizing: border-box;
 }
 
 .analysisPanel h3 {
@@ -147,6 +209,7 @@ pre {
 .modelAnalysisItem summary span:first-child {
     flex: 1;
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .modelResponse {
@@ -161,6 +224,18 @@ pre {
     overflow-wrap: anywhere;
 }
 
+.synthesisCriteria {
+    margin-top: 16px;
+}
+
+.synthesisCriteria ul {
+    padding-left: 20px;
+}
+
+.synthesisCriteria li {
+    margin-bottom: 6px;
+}
+
 .analysisDisclaimer {
     margin-top: 16px !important;
     padding-top: 10px;
@@ -168,3 +243,88 @@ pre {
     color: #aaaaaa;
     font-size: 12px;
 }
+
+/* Scrollbar */
+
+.chats::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chats::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chats::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 10px;
+}
+
+.chats::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 768px) {
+    .chats {
+        padding: 1rem 0;
+    }
+
+    .chats > *,
+    .userDiv,
+    .omnimindDiv {
+        width: calc(100% - 24px);
+        max-width: calc(100% - 24px);
+    }
+
+    .userMessage {
+        max-width: 90%;
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+
+    .omnimindDiv {
+        font-size: 14px;
+    }
+
+    .messageAttachmentInfo {
+        max-width: 130px;
+    }
+
+    .messageAttachment {
+        padding: 8px;
+    }
+
+    .analysisPanel {
+        padding: 12px;
+    }
+
+    .analysisToggle {
+        font-size: 12px;
+    }
+
+    .modelAnalysisItem summary {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+}
+
+
+/* .chats::-webkit-scrollbar {
+    width: 8px;
+}
+
+.chats::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chats::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 10px;
+}
+
+.chats::-webkit-scrollbar-thumb:hover {
+    background: #777;
+} */
+
+/* Keep all chat content centered */

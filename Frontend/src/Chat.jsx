@@ -5,6 +5,47 @@ import ReactMarkdown from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github-dark.css";
 
+
+function MessageAttachments({ attachments = [] }) {
+    if (!attachments.length) return null;
+
+    return (
+        <div className="messageAttachments">
+            {attachments.map((file, index) => (
+                <div
+                    className="messageAttachment"
+                    key={`${file.name}-${index}`}
+                >
+                    <i className={
+                        file.kind === "image"
+                            ? "fa-solid fa-image"
+                            : "fa-solid fa-file-lines"
+                    }></i>
+
+                    <div className="messageAttachmentInfo">
+                        <span title={file.name}>
+                            {file.name}
+                        </span>
+
+                        <small>
+                            {file.size >= 1024 * 1024
+                                ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+                                : `${Math.max(1, Math.round(file.size / 1024))} KB`}
+                        </small>
+
+                        {file.truncated && (
+                            <small className="attachmentWarning">
+                                Partial text extracted
+                            </small>
+                        )}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+
 function Chat({ analysis }) {
     const { newChat, prevChats, reply } = useContext(MyContext);
 
@@ -88,7 +129,10 @@ function Chat({ analysis }) {
                         key={index}
                     >
                         {chat.role === "user" ? (
-                            <p className="userMessage">{chat.content}</p>
+                            <>
+                                <MessageAttachments attachments={chat.attachments} />
+                                <p className="userMessage">{chat.content}</p>
+                            </>
                         ) : (
                             <ReactMarkdown rehypePlugins={[rehypeHighlight]}>
                                 {chat.content}
@@ -366,73 +410,3 @@ function Chat({ analysis }) {
 }
 
 export default Chat;
-
-// import "./Chat.css";
-// import { useContext, useState, useEffect } from "react";
-// import { MyContext } from "./MyContext";
-// import ReactMarkdown from "react-markdown";
-// import rehypeHighlight from "rehype-highlight";
-// import "highlight.js/styles/github-dark.css";
-
-// function Chat() {
-//     const {newChat, prevChats, reply} = useContext(MyContext);
-//     const [latestReply, setLatestReply] = useState(null);
-
-//     useEffect(() => {
-//         if(reply === null) {
-//             setLatestReply(null); //prevchat load
-//             return;
-//         }
-
-//         if(!prevChats?.length) return;
-
-//         const content = reply.split(" "); //individual words
-
-//         let idx = 0;
-//         const interval = setInterval(() => {
-//             setLatestReply(content.slice(0, idx+1).join(" "));
-
-//             idx++;
-//             if(idx >= content.length) clearInterval(interval);
-//         }, 40);
-
-//         return() => clearInterval(interval);
-
-//     }, [prevChats, reply])
-
-//     return (
-//         <>
-//             {newChat && <h1>Explore Multiple Minds!⭐</h1>}
-//             <div className="chats">
-//                 {
-//                     prevChats?.slice(0,-1).map((chat, idx) => 
-//                         <div className={chat.role ==="user"?"userDiv" : "omnimindDiv"} key={idx}>
-//                             {
-//                                 chat.role === "user"? 
-//                                 <p className="userMessage">{chat.content}</p> : 
-//                                 <ReactMarkdown rehypePlugins={rehypeHighlight}>{chat.content}</ReactMarkdown>
-//                             }
-//                         </div>
-//                     )
-//                 }
-
-//                 {
-//                     prevChats.length > 0 && latestReply !== null &&
-//                     <div className="omnimindDiv" key={"typing"} >
-//                         <ReactMarkdown rehypePlugins={rehypeHighlight}>{latestReply}</ReactMarkdown>
-//                     </div>
-//                 }
-
-//                 {
-//                     prevChats.length > 0 && latestReply === null &&
-//                     <div className="omnimindDiv" key={"typing"} >
-//                         <ReactMarkdown rehypePlugins={rehypeHighlight}>{prevChats[prevChats.length-1].content}</ReactMarkdown>
-//                     </div>
-//                 }
-                 
-//             </div>
-//         </>
-//     )
-// }
-
-// export default Chat;
